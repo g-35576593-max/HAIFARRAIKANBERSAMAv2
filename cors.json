@@ -1,0 +1,8 @@
+[
+  {
+    "origin": ["https://USERNAME.github.io", "http://localhost:8000"],
+    "method": ["GET", "HEAD"],
+    "responseHeader": ["Content-Type", "Access-Control-Allow-Origin"],
+    "maxAgeSeconds": 3600
+  }
+]

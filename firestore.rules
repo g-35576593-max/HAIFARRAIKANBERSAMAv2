@@ -1,0 +1,27 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isOwner() {
+      return request.auth != null
+        && request.auth.uid == "MASUKKAN_UID_PEMILIK";
+    }
+
+    match /photos/{photoId} {
+      // Tetamu tidak perlu log masuk. Mereka hanya boleh menambah dokumen baharu.
+      allow create: if request.resource.data.keys().hasOnly(['name', 'cap', 'ts', 'thumb', 'path'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() <= 40
+        && request.resource.data.cap is string
+        && request.resource.data.cap.size() <= 200
+        && request.resource.data.ts is int
+        && request.resource.data.thumb is string
+        && request.resource.data.thumb.size() < 60000
+        && request.resource.data.path is string
+        && request.resource.data.path.matches('photos/[A-Za-z0-9-]+\\.jpg');
+
+      // Hanya akaun pemilik boleh membaca atau memadam kiriman.
+      allow read, delete: if isOwner();
+      allow update: if false;
+    }
+  }
+}

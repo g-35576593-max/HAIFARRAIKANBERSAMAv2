@@ -1,0 +1,18 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isOwner() {
+      return request.auth != null
+        && request.auth.uid == "MASUKKAN_UID_PEMILIK";
+    }
+
+    match /photos/{fileName} {
+      // Tetamu boleh memuat naik JPEG sahaja; tidak boleh membaca atau memadam fail.
+      allow create: if fileName.matches('[A-Za-z0-9-]+\\.jpg')
+        && request.resource.size < 8 * 1024 * 1024
+        && request.resource.contentType == 'image/jpeg';
+      allow read, delete: if isOwner();
+      allow update: if false;
+    }
+  }
+}
